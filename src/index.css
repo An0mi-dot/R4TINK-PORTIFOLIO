@@ -1,0 +1,203 @@
+@font-face {
+  font-family: 'Chinese Rock SRG';
+  src:
+    local('Chinese Rock SRG Regular'),
+    local('Chinese Rock SRG'),
+    local('Chinese Rocks Rg'),
+    local('Chinese Rocks'),
+    url('/fonts/chinese-rocks.woff2') format('woff2'),
+    url('/fonts/chinese-rocks.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-canvas: #e2e4e9;
+  --bg-block-light: #eceef2;
+  --bg-block-mid: #d3d6df;
+  --bg-block-dark: #b2b7c3;
+  --bg-panel: #aeb4c0;
+  --ink-black: #080808;
+  --ink-dark: #16171a;
+  --ink-white: #ffffff;
+  --ink-shadow: #b8bdc9;
+  --accent-do-bg: #cbe5ef;
+  --accent-do-bar: #89c9df;
+  --accent-dont-bg: #e7b9bc;
+  --accent-dont-bar: #df7f82;
+  --font-display: 'Chinese Rock SRG', 'Chinese Rocks', 'Chinese Rocks Rg', 'Bebas Neue', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-black);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  overflow-x: hidden;
+  selection-background-color: var(--ink-black);
+}
+
+::selection {
+  background: var(--ink-black);
+  color: var(--ink-white);
+}
+
+/* Custom brutalist scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-block-mid);
+  border-left: 1px solid var(--ink-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ink-black);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333740;
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* Double-layer offset title effect matching the reference sheets */
+.title-double-shadow {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-black);
+  text-shadow: 5px 5px 0px var(--ink-shadow);
+}
+
+.title-double-shadow-white {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-white);
+  text-shadow: 4px 4px 0px rgba(8, 8, 8, 0.22);
+}
+
+/* Reference Halftone Dot Pattern */
+.pattern-halftone {
+  background-image: radial-gradient(rgba(8, 8, 8, 0.1) 1.75px, transparent 1.75px);
+  background-size: 10px 10px;
+}
+
+.pattern-halftone-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1.75px, transparent 1.75px);
+  background-size: 10px 10px;
+}
+
+/* Reference Diagonal Stripes Pattern */
+.pattern-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.45) 6px,
+    transparent 6px,
+    transparent 14px
+  );
+}
+
+.pattern-stripes-dark {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(8, 8, 8, 0.08),
+    rgba(8, 8, 8, 0.08) 5px,
+    transparent 5px,
+    transparent 12px
+  );
+}
+
+/* Sharp Brutalist Card & Interactive Offset */
+.brutal-box {
+  border: 2px solid var(--ink-black);
+  background: var(--bg-block-light);
+}
+
+.brutal-shadow-sm {
+  box-shadow: 4px 4px 0px var(--ink-black);
+}
+
+.brutal-shadow-md {
+  box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+.brutal-shadow-grey {
+  box-shadow: 6px 6px 0px var(--bg-block-dark);
+}
+
+.brutal-btn {
+  border: 2px solid var(--ink-black);
+  background: var(--ink-black);
+  color: var(--ink-white);
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    color 140ms ease;
+  box-shadow: 4px 4px 0px var(--bg-block-dark);
+}
+
+.brutal-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--ink-black);
+  background: var(--ink-white);
+  color: var(--ink-black);
+}
+
+.brutal-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--ink-black);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 10px 14px !important;
+    gap: 10px !important;
+  }
+
+  .header-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .header-nav button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 8px !important;
+  }
+
+  .title-double-shadow {
+    text-shadow: 3px 3px 0px var(--ink-shadow);
+  }
+}
