@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { Header } from './components/Header';
 import { BackgroundBlocks } from './components/BackgroundBlocks';
 import { PageTransition } from './components/PageTransition';
+import { AdminTerminal } from './components/AdminTerminal';
 import { CommissionsPage } from './pages/CommissionsPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { AboutPage } from './pages/AboutPage';
@@ -12,6 +13,7 @@ export function App() {
   const [activePage, setActivePage] = useState<PageId>('commissions');
   const [targetPage, setTargetPage] = useState<PageId>('commissions');
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(() => window.location.hash === '#terminal');
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -19,6 +21,47 @@ export function App() {
       timersRef.current.forEach((id) => window.clearTimeout(id));
     };
   }, []);
+
+  // Record 1 visit per browser session in production
+  useEffect(() => {
+    if (window.location.protocol === 'file:') return;
+    if (sessionStorage.getItem('r4tink_visit_recorded')) return;
+
+    sessionStorage.setItem('r4tink_visit_recorded', '1');
+    fetch('/api/visit', { method: 'POST' }).catch(() => {
+      sessionStorage.removeItem('r4tink_visit_recorded');
+    });
+  }, []);
+
+  // Listen for #terminal hash or Ctrl+Shift+K shortcut
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#terminal') {
+        setTerminalOpen(true);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setTerminalOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  const handleCloseTerminal = () => {
+    setTerminalOpen(false);
+    if (window.location.hash === '#terminal') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   const handleNavigate = (nextPage: PageId) => {
     if (nextPage === activePage || isTransitioning) return;
@@ -53,6 +96,7 @@ export function App() {
       >
         <BackgroundBlocks activePage={activePage} />
         <PageTransition isTransitioning={isTransitioning} targetPage={targetPage} />
+        <AdminTerminal isOpen={terminalOpen} onClose={handleCloseTerminal} />
         <Header activePage={activePage} onNavigate={handleNavigate} />
 
         <main
