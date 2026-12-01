@@ -31,6 +31,7 @@ export function AdminTerminal({ isOpen, onClose }: AdminTerminalProps) {
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const fetchStats = useCallback(async (pwd: string, rangeDays: number) => {
     setLoading(true);
@@ -54,6 +55,7 @@ export function AdminTerminal({ isOpen, onClose }: AdminTerminalProps) {
 
       setSavedPassword(pwd);
       setStats(data);
+      localStorage.setItem('r4tink_ignore_visits', '1');
     } catch {
       setError('Falha de conexão com a API (/api/stats).');
     } finally {
@@ -96,6 +98,28 @@ export function AdminTerminal({ isOpen, onClose }: AdminTerminalProps) {
     const parsed = Number(customDaysInput);
     if (Number.isFinite(parsed) && parsed >= 1) {
       handleChangeRange(Math.floor(parsed));
+    }
+  };
+
+  const handleResetStats = async () => {
+    if (!savedPassword) return;
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: savedPassword }),
+      });
+      if (res.ok) {
+        setConfirmReset(false);
+        await fetchStats(savedPassword, days);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -341,27 +365,47 @@ export function AdminTerminal({ isOpen, onClose }: AdminTerminalProps) {
                       </form>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => fetchStats(savedPassword, days)}
-                      disabled={loading}
-                      className="font-mono-tech"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '6px 12px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        border: '2px solid #ECEEF2',
-                        backgroundColor: '#080808',
-                        color: '#ECEEF2',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <RefreshCw size={13} />
-                      <span>{loading ? 'ATUALIZANDO...' : 'ATUALIZAR'}</span>
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={handleResetStats}
+                        disabled={loading}
+                        className="font-mono-tech"
+                        style={{
+                          padding: '6px 10px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          border: '2px solid #DF7F82',
+                          backgroundColor: confirmReset ? '#DF7F82' : '#080808',
+                          color: confirmReset ? '#080808' : '#DF7F82',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {confirmReset ? 'CONFIRMAR ZERAR?' : 'ZERAR'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => fetchStats(savedPassword, days)}
+                        disabled={loading}
+                        className="font-mono-tech"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 12px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          border: '2px solid #ECEEF2',
+                          backgroundColor: '#080808',
+                          color: '#ECEEF2',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <RefreshCw size={13} />
+                        <span>{loading ? 'ATUALIZANDO...' : 'ATUALIZAR'}</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Daily Log / Bar Chart */}

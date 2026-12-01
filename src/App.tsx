@@ -22,9 +22,11 @@ export function App() {
     };
   }, []);
 
-  // Record 1 visit per browser session in production
+  // Record 1 visit per browser session in production (skipping owner & #terminal)
   useEffect(() => {
     if (window.location.protocol === 'file:') return;
+    if (window.location.hash === '#terminal') return;
+    if (localStorage.getItem('r4tink_ignore_visits') === '1') return;
     if (sessionStorage.getItem('r4tink_visit_recorded')) return;
 
     sessionStorage.setItem('r4tink_visit_recorded', '1');
