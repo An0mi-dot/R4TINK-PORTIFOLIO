@@ -13,6 +13,12 @@ interface StatsResponse {
   today: number;
   periodTotal: number;
   daysCount: number;
+  sources?: {
+    discord: number;
+    x: number;
+    direto: number;
+    outros: number;
+  };
   days: DayStat[];
 }
 
@@ -293,6 +299,25 @@ export function AdminTerminal({ isOpen, onClose }: AdminTerminalProps) {
                     />
                   </div>
 
+                  {/* Traffic Sources */}
+                  {stats.sources && (
+                    <div
+                      style={{
+                        border: '2px solid rgba(236,238,242,0.35)',
+                        backgroundColor: '#080808',
+                        padding: '10px 14px',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+                        gap: '10px',
+                      }}
+                    >
+                      <SourceBadge label="DISCORD" value={stats.sources.discord} color="#89C9DF" />
+                      <SourceBadge label="X / TWITTER" value={stats.sources.x} color="#ECEEF2" />
+                      <SourceBadge label="DIRETO" value={stats.sources.direto} color="#AEB4C0" />
+                      <SourceBadge label="OUTROS" value={stats.sources.outros} color="#DF7F82" />
+                    </div>
+                  )}
+
                   {/* Period Selector */}
                   <div
                     style={{
@@ -494,6 +519,19 @@ function MetricCard({ label, value, accent }: { label: string; value: number; ac
       <div className="font-display" style={{ fontSize: '2.4rem', lineHeight: 0.95, color: accent }}>
         {value}
       </div>
+    </div>
+  );
+}
+
+function SourceBadge({ label, value, color }: { label: string; value: number; color: string }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <span className="font-mono-tech" style={{ fontSize: '11px', opacity: 0.8 }}>
+        {label}
+      </span>
+      <span className="font-display" style={{ fontSize: '1.35rem', color }}>
+        {value}
+      </span>
     </div>
   );
 }

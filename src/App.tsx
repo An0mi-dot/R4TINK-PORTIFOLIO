@@ -25,12 +25,50 @@ export function App() {
   // Record 1 visit per browser session in production (skipping owner & #terminal)
   useEffect(() => {
     if (window.location.protocol === 'file:') return;
+
+    const fullUrlLower = window.location.href.toLowerCase();
+    if (fullUrlLower.includes('jguivianna') || fullUrlLower.includes('ignore=1')) {
+      localStorage.setItem('r4tink_ignore_visits', '1');
+      return;
+    }
+
     if (window.location.hash === '#terminal') return;
     if (localStorage.getItem('r4tink_ignore_visits') === '1') return;
     if (sessionStorage.getItem('r4tink_visit_recorded')) return;
 
+    const params = new URLSearchParams(window.location.search);
+    const srcParam = (params.get('src') || params.get('utm_source') || '').toLowerCase();
+    const ref = document.referrer.toLowerCase();
+
+    let source: 'discord' | 'x' | 'direto' | 'outros' = 'direto';
+    if (srcParam === 'discord' || ref.includes('discord.com') || ref.includes('discordapp.com')) {
+      source = 'discord';
+    } else if (
+      srcParam === 'x' ||
+      srcParam === 'twitter' ||
+      ref.includes('t.co') ||
+      ref.includes('x.com') ||
+      ref.includes('twitter.com')
+    ) {
+      source = 'x';
+    } else if (ref) {
+      source = 'outros';
+    }
+
+    if (params.has('src') || params.has('utm_source')) {
+      params.delete('src');
+      params.delete('utm_source');
+      const nextSearch = params.toString();
+      const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
+      window.history.replaceState(null, '', cleanUrl);
+    }
+
     sessionStorage.setItem('r4tink_visit_recorded', '1');
-    fetch('/api/visit', { method: 'POST' }).catch(() => {
+    fetch('/api/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source }),
+    }).catch(() => {
       sessionStorage.removeItem('r4tink_visit_recorded');
     });
   }, []);

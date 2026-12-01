@@ -57,13 +57,26 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       dateLabels.push(getDateBRT(i));
     }
 
-    const keys = ['r4tink:visits:total', ...dateLabels.map((d) => `r4tink:visits:day:${d}`)];
+    const keys = [
+      'r4tink:visits:total',
+      'r4tink:visits:source:discord',
+      'r4tink:visits:source:x',
+      'r4tink:visits:source:direto',
+      'r4tink:visits:source:outros',
+      ...dateLabels.map((d) => `r4tink:visits:day:${d}`),
+    ];
     const values = await client.mGet(keys);
 
     const total = Number(values[0] ?? 0);
+    const sources = {
+      discord: Number(values[1] ?? 0),
+      x: Number(values[2] ?? 0),
+      direto: Number(values[3] ?? 0),
+      outros: Number(values[4] ?? 0),
+    };
     const days = dateLabels.map((date, idx) => ({
       date,
-      count: Number(values[idx + 1] ?? 0),
+      count: Number(values[idx + 5] ?? 0),
     }));
 
     const today = days[days.length - 1]?.count ?? 0;
@@ -74,6 +87,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       today,
       periodTotal,
       daysCount,
+      sources,
       days,
     });
   } catch (err) {
