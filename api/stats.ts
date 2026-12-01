@@ -59,6 +59,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const keys = [
       'r4tink:visits:total',
+      'r4tink:visits:unique',
+      'r4tink:visits:repeat',
       'r4tink:visits:source:discord',
       'r4tink:visits:source:x',
       'r4tink:visits:source:direto',
@@ -68,15 +70,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const values = await client.mGet(keys);
 
     const total = Number(values[0] ?? 0);
+    const unique = Number(values[1] ?? 0);
+    const repeat = Number(values[2] ?? 0);
     const sources = {
-      discord: Number(values[1] ?? 0),
-      x: Number(values[2] ?? 0),
-      direto: Number(values[3] ?? 0),
-      outros: Number(values[4] ?? 0),
+      discord: Number(values[3] ?? 0),
+      x: Number(values[4] ?? 0),
+      direto: Number(values[5] ?? 0),
+      outros: Number(values[6] ?? 0),
     };
     const days = dateLabels.map((date, idx) => ({
       date,
-      count: Number(values[idx + 5] ?? 0),
+      count: Number(values[idx + 7] ?? 0),
     }));
 
     const today = days[days.length - 1]?.count ?? 0;
@@ -84,6 +88,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     return res.status(200).json({
       total,
+      unique,
+      repeat,
       today,
       periodTotal,
       daysCount,

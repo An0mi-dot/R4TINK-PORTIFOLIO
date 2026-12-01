@@ -10,6 +10,8 @@ interface DayStat {
 
 interface StatsResponse {
   total: number;
+  unique?: number;
+  repeat?: number;
   today: number;
   periodTotal: number;
   daysCount: number;
@@ -286,17 +288,14 @@ export function AdminTerminal({ isOpen, onClose }: AdminTerminalProps) {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
                       gap: '12px',
                     }}
                   >
-                    <MetricCard label="TOTAL DESDE O INÍCIO" value={stats.total} accent="#89C9DF" />
-                    <MetricCard label="ACESSOS HOJE" value={stats.today} accent="#ECEEF2" />
-                    <MetricCard
-                      label={`ÚLTIMOS ${stats.daysCount} DIAS`}
-                      value={stats.periodTotal}
-                      accent="#AEB4C0"
-                    />
+                    <MetricCard label="PESSOAS ÚNICAS" value={stats.unique ?? stats.total} accent="#89C9DF" />
+                    <MetricCard label="ACESSOS REPETIDOS" value={stats.repeat ?? 0} accent="#DF7F82" />
+                    <MetricCard label="TOTAL DE VISITAS" value={stats.total} accent="#ECEEF2" />
+                    <MetricCard label="ACESSOS HOJE" value={stats.today} accent="#AEB4C0" />
                   </div>
 
                   {/* Traffic Sources */}
